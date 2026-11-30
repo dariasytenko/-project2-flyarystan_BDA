@@ -1,68 +1,106 @@
+
 # FlyArystan Flight Delay Propagation Analysis
 
-## Project overview
-This academic project explores potential delay propagation across consecutive flights operated by the same aircraft. Because verified flight-level operational data were not publicly available, the analysis uses a **simulated dataset** calibrated with selected public reference points. The observations do not represent actual FlyArystan flights.
+**Course:** Business Data Analytics  
+**Project:** Project 2  
+**Research Topic:** Analysis of Flight Delays and Delay Propagation at FlyArystan
 
-## Research question
+## 1. Project Overview
+
+This project investigates potential delay propagation across consecutive flights operated by the same aircraft at FlyArystan.
+
+The analysis focuses on two factors:
+- Aircraft turnaround time.
+- Previous flight arrival delay.
+
+Due to the lack of publicly available flight-level operational data, the project uses a simulated dataset calibrated with selected public company and industry information.
+
+**Important:** All flight-level observations are simulated and do not represent actual FlyArystan operational records.
+
+## 2. Research Question
+
 Are aircraft turnaround time and the previous flight's arrival delay associated with the subsequent flight's departure delay?
 
-## Hypotheses
-The statistical tests use only subsequent flights (`leg_number > 1`; n = 1,196).
+## 3. Research Hypotheses
 
-- **H1:** Turnaround time is associated with subsequent departure delay.
-  - H0₁: Spearman ρ = 0.
-  - H1₁: Spearman ρ ≠ 0.
-- **H2:** Previous flight arrival delay is associated with subsequent departure delay.
-  - H0₂: Spearman ρ = 0.
-  - H1₂: Spearman ρ ≠ 0.
+The study tests two hypotheses using two-sided Spearman rank correlation at a significance level of α = 0.05.
 
-Two-sided Spearman rank correlations are used with α = 0.05. Bootstrap confidence intervals use 5,000 resamples in the reported analysis. Correlation does not establish causation.
+**H1 — Turnaround Time and Departure Delay**
+- H0₁: There is no statistically significant correlation between aircraft turnaround time and subsequent departure delay.
+- H1₁: There is a statistically significant correlation between aircraft turnaround time and subsequent departure delay.
 
-## Dataset
-- 1,500 simulated flight records and 20 columns.
-- 304 first flights (`leg_number = 1`) and 1,196 subsequent flights (`leg_number > 1`).
-- Three structural missing-value fields on first flights: `previous_arrival_delay`, `turnaround_time`, and `planned_turnaround`. These are retained and not imputed.
-- Dates are parsed as datetime in the analysis notebook.
-- `departure_status` uses a 15-minute threshold as implemented in the generator.
+**H2 — Previous Arrival Delay and Departure Delay**
+- H0₂: There is no statistically significant correlation between previous flight arrival delay and subsequent departure delay.
+- H1₂: There is a statistically significant correlation between previous flight arrival delay and subsequent departure delay.
 
-## Key results
-- H1: Spearman ρ = 0.095, p ≈ 0.001 — statistically significant but very weak positive association.
-- H2: Spearman ρ = 0.613, p = 1.56 × 10⁻¹²⁴ — strong positive association in the simulated sample.
-- These are findings from the simulation only, not empirical estimates of FlyArystan's real operations.
+Only subsequent flights (`leg_number > 1`) were included in hypothesis testing (n = 1,196).
 
-## External-delay metric clarification
-The generator reports 51% as the share of **delayed flights** (`departure_status = "Delayed"`) with `external_delay = 1`. Across all 1,500 flights, 179 records (11.9%) have that flag. Separately, `external_delay_min` totals 4,653 minutes, approximately 37.0% of the 12,580 total departure-delay minutes. These are different denominators and must not be conflated with the company's publicly reported estimate of approximately 68–70% of delays attributed to external factors.
+## 4. Dataset Description
 
-## Limitations
-- Flight-level observations, aircraft identifiers, schedules, weather conditions, and rotations are simulated.
-- Routes and block times are illustrative, not FlyArystan's actual timetable.
-- Public benchmarks may use different definitions, periods, and denominators.
-- No causal claim or operational recommendation about actual airline performance can be made from this dataset.
-- The external-delay share in the simulation differs from the company's reported estimate; the generator was not adjusted after analysis to force a match.
+The simulated dataset contains:
+- 1,500 flight observations.
+- 20 variables.
+- 304 first flights (`leg_number = 1`).
+- 1,196 subsequent flights (`leg_number > 1`).
 
-## Reproduction
-1. Install dependencies: `pandas`, `numpy`, `scipy`, `matplotlib`, `seaborn`, `nbformat`, `jupyter`.
-2. Run `python flyarystan_simulation.py` to regenerate the simulated CSV (seed = 2026).
-3. Open `notebooks/analysis.ipynb` and run all cells from top to bottom.
+Structural missing values in `previous_arrival_delay`, `turnaround_time`, and `planned_turnaround` occur on first flights because no previous flight exists. These values were retained and not imputed.
 
-The generator was rerun during project assembly: it reproduced the uploaded CSV exactly and reported zero rotation-logic errors.
+## 5. Key Findings
 
-## Repository structure
-```text
-data/
-  flyarystan_simulated_flights.csv
-  flyarystan_data_clean.csv
-notebooks/
-  analysis.ipynb
-visualizations/
-  01_departure_delay_distribution.png
-  02_on_time_performance.png
-  03_internal_vs_external_causes.png
-  04_departure_delays_by_season.png
-  05_departure_delays_by_airport.png
-  06_previous_arrival_vs_subsequent_departure.png
-flyarystan_simulation.py
-Data_Note.pdf
-Final_Memo.pdf
-README.md
+| Hypothesis | Spearman ρ | p-value | Interpretation |
+|---|---:|---:|---|
+| H1: Turnaround time → Departure delay | 0.095 | 0.001 | Very weak positive association |
+| H2: Previous arrival delay → Departure delay | 0.613 | < 0.001 | Strong positive association |
+
+Both null hypotheses were rejected at α = 0.05.
+
+The association between previous arrival delay and subsequent departure delay was substantially stronger than the association between turnaround time and subsequent departure delay.
+
+These findings describe the simulated dataset only. Correlation does not establish causation.
+
+## 6. Limitations
+
+The dataset uses simulated flight records, illustrative routes, block times, aircraft identifiers, schedules, weather conditions, and rotation patterns.
+
+The simulated external-delay indicators differ from the company's publicly reported estimates. This difference is documented rather than artificially adjusted.
+
+The results must not be interpreted as empirical evidence of FlyArystan's actual operational performance or used to make real operational decisions.
+
+## 7. Repository Contents
+
+| File | Description |
+|---|---|
+| `flyarystan_simulated_flights.csv` | Original simulated dataset |
+| `flyarystan_data_clean.csv` | Cleaned dataset |
+| `analysis.ipynb` | Data cleaning, EDA, hypothesis testing and robustness checks |
+| `flyarystan_simulation.py` | Dataset generation script |
+| `Data note BDA_9.pdf` | Data sources, structure and limitations |
+| `Final Memo BDA_8.pdf` | One-page project summary |
+
+## 8. Reproducibility
+
+The dataset was generated using Python with a fixed random seed (2026).
+
+Install the required libraries:
+
+```bash
+pip install pandas numpy scipy matplotlib jupyter
 ```
+
+Run the generator:
+
+```bash
+python flyarystan_simulation.py
+```
+
+Open `analysis.ipynb` from the repository root and run all cells sequentially.
+
+## 9. Data Sources
+
+Public information from FlyArystan and aviation industry research was used to ground selected simulation assumptions.
+
+Full source references and methodological details are provided in the accompanying Data Note.
+
+---
+
+**Academic Project — Business Data Analytics**
